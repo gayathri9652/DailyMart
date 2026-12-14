@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Delivery Address - Daily Mart</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+<body>
+
+<div class="edit-profile-container">
+    <div class="edit-profile-card">
+
+        <h2>Add Delivery Address</h2>
+        <p>Enter your delivery details</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Address Type</label>
+                <select name="address_type" required>
+                    <option value="Home">Home</option>
+                    <option value="Work">Work</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="full_name" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" name="phone" required>
+            </div>
+
+            <div class="form-group">
+                <label>Full Address</label>
+                <textarea name="address" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>City</label>
+                <input type="text" name="city" required>
+            </div>
+
+            <div class="form-group">
+                <label>State</label>
+                <input type="text" name="state" required>
+            </div>
+
+            <div class="form-group">
+                <label>PIN Code</label>
+                <input type="text" name="pincode" maxlength="10" required>
+            </div>
+
+            <button type="submit">Save Address</button>
+        </form>
+
+        <a href="{% url 'profile' %}">Back to Profile</a>
+
+    </div>
+</div>
+
+</body>
+</html>

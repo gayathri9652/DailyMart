@@ -1,0 +1,77 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile - Daily Mart</title>
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+<body>
+
+<header>
+    <h1>Daily Mart</h1>
+    <p>My Account</p>
+</header>
+
+<nav>
+    <a href="/">Home</a>
+    <a href="/cart/">My Cart</a>
+    <a href="{% url 'my_orders' %}">My Orders</a>
+    <a href="{% url 'logout' %}">Logout</a>
+</nav>
+
+<section class="products">
+    <div class="product-card">
+        <h2>My Profile</h2>
+
+        <p><strong>Name:</strong> {{ user.first_name }}</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <a href="{% url 'edit_profile' %}">
+    <button type="button">Edit Profile</button>
+</a>
+<a href="{% url 'change_password' %}">
+    <button type="button">Change Password</button>
+</a>
+<hr>
+
+<h3>My Delivery Addresses</h3>
+
+<a href="{% url 'add_address' %}">
+    <button type="button">+ Add New Address</button>
+</a>
+
+{% for address in addresses %}
+    <div class="address-card">
+        <h4>{{ address.address_type }} Address</h4>
+
+        <p><strong>Name:</strong> {{ address.full_name }}</p>
+        <p><strong>Phone:</strong> {{ address.phone }}</p>
+        <p><strong>Address:</strong> {{ address.address }}</p>
+        <p><strong>City:</strong> {{ address.city }}</p>
+        <p><strong>State:</strong> {{ address.state }}</p>
+        <p><strong>PIN Code:</strong> {{ address.pincode }}</p>
+        <a href="{% url 'edit_address' address.id %}">
+    <button type="button">Edit Address</button>
+</a>
+<form method="POST"
+      action="{% url 'delete_address' address.id %}"
+      onsubmit="return confirm('Are you sure you want to delete this address?');">
+
+    {% csrf_token %}
+
+    <button type="submit" class="delete-address-btn">
+        Delete Address
+    </button>
+
+</form>
+    </div>
+{% empty %}
+    <p>No delivery addresses saved yet.</p>
+{% endfor %}
+
+        <a href="{% url 'my_orders' %}">View My Orders</a>
+    </div>
+</section>
+
+</body>
+</html>

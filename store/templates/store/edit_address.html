@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Address - Daily Mart</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+<body>
+
+<div class="edit-profile-container">
+    <div class="edit-profile-card">
+
+        <h2>Edit Delivery Address</h2>
+        <p>Update your delivery details</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Address Type</label>
+                <select name="address_type">
+                    <option value="Home" {% if address.address_type == 'Home' %}selected{% endif %}>Home</option>
+                    <option value="Work" {% if address.address_type == 'Work' %}selected{% endif %}>Work</option>
+                    <option value="Other" {% if address.address_type == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="full_name" value="{{ address.full_name }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" name="phone" value="{{ address.phone }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Full Address</label>
+                <textarea name="address" required>{{ address.address }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>City</label>
+                <input type="text" name="city" value="{{ address.city }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>State</label>
+                <input type="text" name="state" value="{{ address.state }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>PIN Code</label>
+                <input type="text" name="pincode" value="{{ address.pincode }}" required>
+            </div>
+
+            <button type="submit">Update Address</button>
+        </form>
+
+        <a href="{% url 'profile' %}">Back to Profile</a>
+
+    </div>
+</div>
+
+</body>
+</html>

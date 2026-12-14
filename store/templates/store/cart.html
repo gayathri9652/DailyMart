@@ -1,0 +1,100 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Cart - Daily Mart</title>
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+
+<body class="cart-page">
+
+<header>
+    <h1>Daily Mart</h1>
+    <p>My Shopping Cart</p>
+</header>
+
+<nav>
+    <a href="/">Home</a>
+    <a href="/cart/">My Cart</a>
+</nav>
+
+<main class="cart-container">
+
+    <h2>My Cart</h2>
+
+    {% if cart_items %}
+
+    <div class="cart-grid">
+
+        {% for item in cart_items %}
+
+        <div class="cart-item-card">
+
+            <h3>{{ item.product.name }}</h3>
+
+            <p class="cart-price">
+                Price: ₹{{ item.product.price }}
+            </p>
+
+            <div class="cart-quantity-controls">
+
+                <form action="{% url 'decrease_quantity' item.id %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="cart-qty-btn">−</button>
+                </form>
+
+                <span>{{ item.quantity }}</span>
+
+                <form action="{% url 'increase_quantity' item.id %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="cart-qty-btn">+</button>
+                </form>
+
+            </div>
+
+            <form action="{% url 'remove_from_cart' item.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="cart-remove-btn">Remove</button>
+            </form>
+
+            <h4 class="cart-subtotal">
+                Subtotal: ₹{% widthratio item.product.price 1 item.quantity %}
+            </h4>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="cart-summary">
+
+        <h2>Total Amount: ₹{{ total }}</h2>
+
+        <a href="{% url 'checkout' %}" class="cart-checkout-btn">
+            Proceed to Checkout
+        </a>
+
+        <a href="/" class="cart-continue-btn">
+            Continue Shopping
+        </a>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-cart">
+        <h3>Your Cart is Empty!</h3>
+        <p>Add some products to start shopping.</p>
+        <a href="/" class="cart-continue-btn">Start Shopping</a>
+    </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>
+

@@ -1,0 +1,114 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order Details - Daily Mart</title>
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+<body>
+
+<header>
+    <h1>Daily Mart</h1>
+    <p>Order Details</p>
+</header>
+
+<nav>
+    <a href="/">Home</a>
+    <a href="/cart/">My Cart</a>
+    <a href="{% url 'my_orders' %}">My Orders</a>
+</nav>
+
+<section class="products">
+
+    <h2>Order #{{ order.id }}</h2>
+
+    <div class="product-card">
+
+        <h3>Delivery Details</h3>
+
+        <p>Name: {{ order.full_name }}</p>
+        <p>Phone: {{ order.phone }}</p>
+        <p>Address: {{ order.address }}</p>
+        <p>Payment: {{ order.payment_method }}</p>
+        <p>Total: ₹{{ order.total_amount }}</p>
+
+        <h3>Order Tracking</h3>
+
+        <div class="tracking-container">
+
+            {% for step in tracking_steps %}
+
+            <div class="tracking-step {% if step.completed %}completed{% else %}pending{% endif %} {% if step.current %}current{% endif %}">
+
+                <div class="tracking-icon">
+                    {% if step.completed %}
+                        ✓
+                    {% else %}
+                        {{ forloop.counter }}
+                    {% endif %}
+                </div>
+
+                <div class="tracking-info">
+                    <h4>{{ step.name }}</h4>
+
+                    {% if step.current %}
+                        <p>Current Status</p>
+                    {% elif step.completed %}
+                        <p>Completed</p>
+                    {% else %}
+                        <p>Pending</p>
+                    {% endif %}
+                </div>
+                {% if order.status == 'Order Placed' or order.status == 'Processing' %}
+
+    <form method="POST" action="{% url 'cancel_order' order.id %}"
+          onsubmit="return confirm('Are you sure you want to cancel this order?');">
+
+        {% csrf_token %}
+
+        <button type="submit" style="background-color: #dc3545;">
+            Cancel Order
+        </button>
+
+    </form>
+
+{% endif %}
+
+            </div>
+
+            {% endfor %}
+
+            {% if order.status == 'Cancelled' %}
+                <p class="cancelled-status">Order Cancelled</p>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <h2>Ordered Products</h2>
+
+    {% for item in order_items %}
+
+    <div class="product-card">
+
+        <h3>{{ item.product.name }}</h3>
+        <p>Price: ₹{{ item.price }}</p>
+        <p>Quantity: {{ item.quantity }}</p>
+        <p>Subtotal: ₹{% widthratio item.price 1 item.quantity %}</p>
+
+    </div>
+
+    {% empty %}
+
+    <p>No products found.</p>
+
+    {% endfor %}
+
+</section>
+
+</body>
+</html>
+
+

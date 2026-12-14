@@ -1,0 +1,135 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Daily Mart</title>
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Daily Mart</h1>
+        <p>Your Everyday Grocery Store</p>
+    </header>
+
+    
+<nav>
+    <a href="/">Home</a>
+    <a href="/cart/">My Cart</a>
+    <a href="{% url 'my_orders' %}">My Orders</a>
+
+    {% if user.is_authenticated %}
+        <a href="{% url 'my_wishlist' %}">My Wishlist ❤️</a>
+        <span>Welcome, {{ user.first_name }}</span>
+        <a href="{% url 'profile' %}">My Profile</a>
+        <a href="{% url 'logout' %}">Logout</a>
+    {% else %}
+        <a href="{% url 'login' %}">Login</a>
+        <a href="{% url 'signup' %}">Signup</a>
+    {% endif %}
+</nav>
+
+    <section class="welcome">
+        <h2>Welcome to Daily Mart!</h2>
+        <p>Fresh groceries at your doorstep.</p>
+        <button>Shop Now</button>
+    </section>
+
+
+<section class="products">
+
+    <h2>Our Products</h2>
+
+    <form method="GET" class="filter-form">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search products..."
+            value="{{ search_query }}"
+        >
+
+        <select name="category">
+            <option value="">All Categories</option>
+
+            {% for category in categories %}
+                <option value="{{ category }}"
+                    {% if selected_category == category %}selected{% endif %}>
+                    {{ category }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="sort">
+            <option value="">Default Sorting</option>
+            <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>
+                Price: Low to High
+            </option>
+            <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>
+                Price: High to Low
+            </option>
+            <option value="name" {% if sort_by == 'name' %}selected{% endif %}>
+                Name: A to Z
+            </option>
+        </select>
+
+        <button type="submit">Apply Filters</button>
+
+        <a href="/">Clear Filters</a>
+
+    </form>
+</section>
+
+<section class="products">
+    <div class="product-container">
+
+        {% for product in products %}
+
+        <div class="product-card">
+            {% if product.image_url %}
+    <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-image">
+{% endif %}
+           <h3>
+    <a href="{% url 'product_detail' product.id %}">
+        {{ product.name }}
+    </a>
+</h3>
+            <p>Category: {{ product.category }}</p>
+
+            <p>{{ product.description }}</p>
+
+            <h4>Price: ₹{{ product.price }}</h4>
+
+            <p>Available Stock: {{ product.stock }}</p>
+
+<form action="{% url 'cart_add' product.id %}" method="POST">
+    {% csrf_token %}
+    <button type="submit">Add to Cart</button>
+</form>
+{% if user.is_authenticated %}
+    <form action="{% url 'add_to_wishlist' product.id %}" method="POST">
+        {% csrf_token %}
+        <button type="submit">❤️ Add to Wishlist</button>
+    </form>
+{% else %}
+    <a href="{% url 'login' %}">Login to Add Wishlist</a>
+{% endif %}
+
+        </div>
+
+        {% empty %}
+
+        <p>No products available.</p>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+
+</body>
+</html>
+

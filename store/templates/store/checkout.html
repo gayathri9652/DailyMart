@@ -1,0 +1,155 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Checkout - Daily Mart</title>
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+
+<body>
+
+<header>
+    <h1>Daily Mart</h1>
+    <p>Complete Your Order</p>
+</header>
+
+<nav>
+    <a href="/">Home</a>
+    <a href="/cart/">My Cart</a>
+</nav>
+
+<section class="products">
+
+    <h2>Checkout</h2>
+
+    <div class="product-card">
+
+        <h3>🎟️ Apply Coupon</h3>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="apply_coupon">
+
+            <input
+                type="text"
+                name="coupon_code"
+                value="{{ coupon_code }}"
+                placeholder="Enter coupon code"
+                required
+            >
+
+            <button type="submit">Apply Coupon</button>
+
+        </form>
+
+        {% if error %}
+            <p style="color: red;">{{ error }}</p>
+        {% endif %}
+
+        <hr>
+
+        <h3>Order Summary</h3>
+
+        <p>Original Amount: ₹{{ total }}</p>
+
+        <p>Coupon: {{ coupon_code|default:"Not Applied" }}</p>
+
+        <p style="color: green;">
+            Discount: - ₹{{ discount_amount|default:"0.00" }}
+        </p>
+
+        <h3>Final Amount: ₹{{ final_total|default:total }}</h3>
+
+        <hr>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if addresses %}
+
+                <h3>Select Delivery Address</h3>
+
+                {% for address in addresses %}
+
+                <div class="address-card">
+
+                    <label>
+                        <input type="radio"
+                               name="address_id"
+                               value="{{ address.id }}"
+                               required>
+
+                        <strong>{{ address.address_type }} Address</strong>
+                    </label>
+
+                    <p>{{ address.full_name }}</p>
+                    <p>{{ address.phone }}</p>
+                    <p>{{ address.address }}</p>
+                    <p>{{ address.city }}, {{ address.state }}</p>
+                    <p>PIN: {{ address.pincode }}</p>
+
+                </div>
+
+                {% endfor %}
+
+                <div class="address-card">
+                    <label>
+                        <input type="radio"
+                               name="address_id"
+                               value=""
+                               required>
+                        Use a different address
+                    </label>
+                </div>
+
+            {% endif %}
+
+            <h3>Enter Delivery Details</h3>
+
+            <label>Full Name</label>
+            <input type="text"
+                   name="full_name"
+                   placeholder="Enter your name">
+
+            <br><br>
+
+            <label>Phone Number</label>
+            <input type="tel"
+                   name="phone"
+                   placeholder="Enter phone number">
+
+            <br><br>
+
+            <label>Delivery Address</label>
+            <textarea name="address"
+                      placeholder="Enter your full address"></textarea>
+
+            <br><br>
+
+            <h3>Payment Method</h3>
+
+            <label>
+                <input type="radio"
+                       name="payment_method"
+                       value="COD"
+                       checked>
+                Cash on Delivery
+            </label>
+
+            <br><br>
+
+            <button type="submit">Place Order</button>
+
+        </form>
+
+    </div>
+
+</section>
+
+</body>
+</html>
+
+

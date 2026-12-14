@@ -1,0 +1,228 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ product.name }} - Daily Mart</title>
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+
+<body>
+
+<header>
+    <h1>Daily Mart</h1>
+    <p>Product Details</p>
+</header>
+
+<nav>
+    <a href="/">Home</a>
+    <a href="/cart/">My Cart</a>
+</nav>
+
+<section class="products">
+
+    <div class="product-card">
+
+        {% if product.image_url %}
+            <img src="{{ product.image_url }}"
+                 alt="{{ product.name }}"
+                 class="product-image">
+        {% endif %}
+
+        <h2>{{ product.name }}</h2>
+
+        <p>Category: {{ product.category }}</p>
+
+        <p>{{ product.description }}</p>
+
+        <h3>Price: ₹{{ product.price }}</h3>
+
+        <p>Available Stock: {{ product.stock }}</p>
+
+        <form action="{% url 'cart_add' product.id %}" method="POST">
+            {% csrf_token %}
+
+            <label>Quantity:</label>
+
+            <input
+                type="number"
+                name="quantity"
+                value="1"
+                min="1"
+                max="{{ product.stock }}"
+                required
+            >
+
+            <button type="submit">Add to Cart</button>
+        </form>
+
+    </div>
+
+</section>
+
+<hr>
+
+<section>
+    <h2>⭐ Write a Review</h2>
+
+    {% if user.is_authenticated %}
+
+        {% if user_review %}
+            <p>You have already reviewed this product.</p>
+        {% else %}
+
+            <form action="{% url 'add_review' product.id %}" method="POST">
+                {% csrf_token %}
+
+                <label>Select Rating:</label>
+
+                <select name="rating" required>
+                    <option value="">Choose Stars</option>
+                    <option value="5">⭐⭐⭐⭐⭐ - 5 Stars</option>
+                    <option value="4">⭐⭐⭐⭐ - 4 Stars</option>
+                    <option value="3">⭐⭐⭐ - 3 Stars</option>
+                    <option value="2">⭐⭐ - 2 Stars</option>
+                    <option value="1">⭐ - 1 Star</option>
+                </select>
+
+                <br><br>
+
+                <label>Your Review:</label>
+
+                <textarea
+                    name="comment"
+                    rows="4"
+                    placeholder="Write your experience..."
+                    required
+                ></textarea>
+
+                <br><br>
+
+                <button type="submit">Submit Review</button>
+
+            </form>
+
+        {% endif %}
+
+    {% else %}
+
+        <p>Please <a href="{% url 'login' %}">Login</a> to write a review.</p>
+
+    {% endif %}
+
+</section>
+
+<hr>
+
+<section>
+    <h2>💬 Customer Reviews</h2>
+
+    {% for review in reviews %}
+
+        <div class="product-card">
+
+            <h3>{{ review.user.username }}</h3>
+
+            <p>
+                {% if review.rating == 5 %}⭐⭐⭐⭐⭐
+                {% elif review.rating == 4 %}⭐⭐⭐⭐
+                {% elif review.rating == 3 %}⭐⭐⭐
+                {% elif review.rating == 2 %}⭐⭐
+                {% else %}⭐
+                {% endif %}
+            </p>
+
+            <p>{{ review.comment }}</p>
+
+            <small>{{ review.created_at|date:"d M Y" }}</small>
+            {% if user.is_authenticated and review.user == user %}
+            <form action="{% url 'edit_review' review.id %}" method="POST">
+
+    {% csrf_token %}
+
+    <label>Update Rating:</label>
+
+    <select name="rating" required>
+        <option value="5" {% if review.rating == 5 %}selected{% endif %}>⭐⭐⭐⭐⭐ - 5 Stars</option>
+        <option value="4" {% if review.rating == 4 %}selected{% endif %}>⭐⭐⭐⭐ - 4 Stars</option>
+        <option value="3" {% if review.rating == 3 %}selected{% endif %}>⭐⭐⭐ - 3 Stars</option>
+        <option value="2" {% if review.rating == 2 %}selected{% endif %}>⭐⭐ - 2 Stars</option>
+        <option value="1" {% if review.rating == 1 %}selected{% endif %}>⭐ - 1 Star</option>
+    </select>
+
+    <br><br>
+
+    <label>Update Review:</label>
+
+    <textarea name="comment" rows="3" required>{{ review.comment }}</textarea>
+
+    <br><br>
+
+    <button type="submit">Update Review</button>
+
+</form>
+
+    <form action="{% url 'delete_review' review.id %}" method="POST">
+        {% csrf_token %}
+        <button type="submit"
+                onclick="return confirm('Are you sure you want to delete this review?')">
+            Delete Review
+        </button>
+    </form>
+
+{% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No reviews yet. Be the first to review this product!</p>
+
+    {% endfor %}
+
+</section>
+
+<hr>
+
+<section>
+    <h2>🛍️ You May Also Like</h2>
+
+    <div class="products">
+
+        {% for item in related_products %}
+
+            <div class="product-card">
+
+                {% if item.image_url %}
+                    <img src="{{ item.image_url }}"
+                         alt="{{ item.name }}"
+                         class="product-image">
+                {% endif %}
+
+                <h3>{{ item.name }}</h3>
+
+                <p>{{ item.description }}</p>
+
+                <h3>₹{{ item.price }}</h3>
+
+                <p>Stock: {{ item.stock }}</p>
+
+                <a href="{% url 'product_detail' item.id %}">
+                    View Product
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <p>No related products available.</p>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+
+</body>
+</html>

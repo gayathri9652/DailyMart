@@ -1,0 +1,79 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Wishlist - Daily Mart</title>
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+
+<body>
+
+<header>
+    <h1>Daily Mart</h1>
+    <p>My Wishlist ❤️</p>
+</header>
+
+<nav>
+    <a href="/">Home</a>
+    <a href="/cart/">My Cart</a>
+    <a href="/profile/">My Profile</a>
+</nav>
+
+<section class="products">
+
+    <h2>My Favourite Products</h2>
+
+    <div class="product-container">
+
+        {% for item in wishlist_items %}
+
+        <div class="product-card">
+
+            {% if item.product.image_url %}
+                <img src="{{ item.product.image_url }}"
+                     alt="{{ item.product.name }}"
+                     class="product-image">
+            {% endif %}
+
+            <h3>{{ item.product.name }}</h3>
+
+            <p>{{ item.product.description }}</p>
+
+            <h3>₹{{ item.product.price }}</h3>
+
+            <p>Stock: {{ item.product.stock }}</p>
+
+            <a href="{% url 'product_detail' item.product.id %}">
+                View Product
+            </a>
+            {% if item.product.stock > 0 %}
+    <form action="{% url 'cart_add' item.product.id %}" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit">🛒 Add to Cart</button>
+    </form>
+{% else %}
+    <p>Out of Stock</p>
+{% endif %}
+
+            <form method="POST"
+                  action="{% url 'remove_from_wishlist' item.id %}">
+                {% csrf_token %}
+                <button type="submit">Remove</button>
+            </form>
+
+        </div>
+
+        {% empty %}
+
+        <p>Your wishlist is empty!</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+</body>
+</html>

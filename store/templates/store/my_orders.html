@@ -1,0 +1,45 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Orders - Daily Mart</title>
+    <link rel="stylesheet" href="{% static 'store/style.css' %}">
+</head>
+<body>
+
+<header>
+    <h1>Daily Mart</h1>
+    <p>My Orders</p>
+</header>
+
+<nav>
+    <a href="/">Home</a>
+    <a href="/cart/">My Cart</a>
+    <a href="/my-orders/">My Orders</a>
+</nav>
+
+<section class="products">
+    <h2>My Orders</h2>
+
+    {% for order in orders %}
+    <div class="product-card">
+        <h3>Order #{{ order.id }}</h3>
+        <p>Name: {{ order.full_name }}</p>
+        <p>Phone: {{ order.phone }}</p>
+        <p>Total: ₹{{ order.total_amount }}</p>
+        <p>Payment: {{ order.payment_method }}</p>
+        <p>Status: {{ order.status }}</p>
+        <p>Ordered on: {{ order.created_at }}</p>
+        <a href="{% url 'order_details' order.id %}">
+    <button type="button">View Details</button>
+</a>
+    </div>
+
+    {% empty %}
+    <p>You have not placed any orders yet.</p>
+    {% endfor %}
+</section>
+
+</body>
+</html>
